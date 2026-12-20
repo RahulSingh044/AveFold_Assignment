@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Personal profile</title>
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('profile-theme'); } catch (_) {}
+      document.documentElement.dataset.theme = theme === 'light' || theme === 'dark'
+        ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f2ed; --card: #fffefa; --ink: #202d28; --muted: #52635b;
+      --line: #dce3da; --soft: #edf3eb; --accent: #315c48; --button: #315c48;
+      --button-text: #fff; --art: #dce9da; --art-line: #a5c2aa;
+      --shadow: 0 18px 55px #283c2912;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #18211d; --card: #222e28; --ink: #eff5ed; --muted: #bacbbf;
+      --line: #405348; --soft: #304338; --accent: #b8ddbe; --button: #b8ddbe;
+      --button-text: #172a1e; --art: #344c3d; --art-line: #577b60;
+      --shadow: 0 18px 55px #0003;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; background: var(--bg);
+      color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      display: grid; place-items: center; padding: 28px 18px;
+    }
+    .profile { width: min(100%, 520px); background: var(--card); border: 1px solid var(--line);
+      border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); }
+    .cover { height: 154px; position: relative; background: var(--art); overflow: hidden; }
+    .cover-art { position: absolute; width: 100%; height: 100%; inset: 0; color: var(--art-line); }
+    .theme-toggle { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center;
+      gap: 7px; border: 1px solid var(--line); border-radius: 30px; padding: 9px 13px;
+      background: var(--card); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+    .theme-toggle svg, .contact svg { width: 18px; height: 18px; flex: none; }
+    .content { position: relative; padding: 0 34px 34px; }
+    .avatar { margin-top: -43px; position: relative; width: 86px; height: 86px; border: 5px solid var(--card);
+      background: var(--accent); color: var(--card); border-radius: 25px; display: grid; place-items: center;
+      font-size: 23px; font-weight: 650; letter-spacing: -1px; overflow: hidden; }
+    .avatar svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .avatar span { position: relative; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-new(root) { animation: organic-spread .85s ease-in-out forwards; }
+    h1 { margin: 17px 0 3px; font-size: clamp(30px, 6vw, 39px); letter-spacing: -1.8px; line-height: 1.12; }
+    .role { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
+    .divider { border: 0; border-top: 1px solid var(--line); margin: 25px 0; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 13px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    .skills li { border-radius: 20px; background: var(--soft); color: var(--accent); padding: 8px 13px; font-size: 14px; }
+    .skills li { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; }
+    .skill-logo { border: 0; background: var(--card); border-radius: 50%; width: 34px; height: 34px;
+      display: grid; place-items: center; cursor: pointer; padding: 6px; color: var(--ink); }
+    .skill-logo svg { width: 22px; height: 22px; overflow: visible; }
+    .skill-logo.play svg { animation: logo-dance .65s ease-in-out; }
+    @keyframes logo-dance {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      30% { transform: translateY(-4px) rotate(-16deg); }
+      65% { transform: translateY(1px) rotate(14deg); }
+    }
+    .theme-wash { position: fixed; inset: 0; z-index: 10; pointer-events: none;
+      background: var(--wash); clip-path: circle(0px at var(--x) var(--y)); }
+    .theme-wash.expand { animation: organic-spread .85s ease-in-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .skill-logo.play svg, .theme-wash.expand { animation: none; }
+    }
+    .contact { margin-top: 30px; display: flex; justify-content: center; align-items: center; gap: 9px;
+      min-height: 48px; border-radius: 13px; background: var(--button); color: var(--button-text);
+      text-decoration: none; font-weight: 600; }
+    .contact:hover, .theme-toggle:hover { filter: brightness(.94); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .contact:focus-visible { outline-offset: 4px; }
+    @media (max-width: 420px) {
+      .content { padding: 0 22px 24px; }
+      .cover { height: 130px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .contact, .theme-toggle { transition: filter .15s ease; }
+    }
+  </style>
+</head>
+<body>
+  <main class="profile" aria-labelledby="profile-name">
+    <div class="cover">
+      <svg class="cover-art" viewBox="0 0 520 154" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M-35 130 Q60 20 150 93 T330 65 T550 4 M-35 143 Q60 33 150 106 T330 78 T550 17 M-35 156 Q60 46 150 119 T330 91 T550 30 M-35 169 Q60 59 150 132 T330 104 T550 43 M-35 182 Q60 72 150 145 T330 117 T550 56 M-35 195 Q60 85 150 158 T330 130 T550 69 M-35 208 Q60 98 150 171 T330 143 T550 82 M-35 221 Q60 111 150 184 T330 156 T550 95"/>
+      </svg>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </div>
+    <div class="content">
+      <div class="avatar" aria-hidden="true">
+        <svg viewBox="0 0 76 76" fill="none" aria-hidden="true">
+          <circle cx="38" cy="38" r="32" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 7"/>
+          <circle cx="38" cy="6" r="3" fill="currentColor"/>
+        </svg>
+        <span>RSC</span>
+      </div>
+      <h1 id="profile-name">Rahul Singh Chouhan</h1>
+      <p class="role">Engineer</p>
+      <hr class="divider">
+      <section aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Technical skills</h2>
+        <ul class="skills">
+          <li>
+            <button class="skill-logo" type="button" aria-label="Animate TypeScript logo">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#3178c6"/><text x="5" y="25" fill="white" font-family="Arial,sans-serif" font-size="19" font-weight="bold">TS</text></svg>
+            </button>TypeScript
+          </li>
+          <li>
+            <button class="skill-logo" type="button" aria-label="Animate Node.js logo">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9Z" fill="none" stroke="#438c39" stroke-width="2.6" stroke-linejoin="round"/><text x="7" y="21" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#438c39">JS</text></svg>
+            </button>Node.js
+          </li>
+          <li>
+            <button class="skill-logo" type="button" aria-label="Animate Next.js logo">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><path d="M10 23V9l15 18M21 9v10" fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linejoin="round"/></svg>
+            </button>Next.js
+          </li>
+          <li>
+            <button class="skill-logo" type="button" aria-label="Animate PostgreSQL logo">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 20C2 14 5 5 13 4c3-2 10-1 13 3 4 6 1 13-4 15l-2 6c-1 3-6 2-6-1v-6c-3 3-5 3-7-1Z" fill="#336791" stroke="#244c6b" stroke-width="1.5"/><path d="M14 5c-5 1-7 6-5 12l4 2m5-13c5 1 8 6 6 12l-5 2m-4-8v13c0 3 3 3 4 0l2-7" fill="none" stroke="white" stroke-width="1.4" stroke-linecap="round"/><circle cx="20" cy="11" r="1.2" fill="white"/></svg>
+            </button>PostgreSQL
+          </li>
+        </ul>
+      </section>
+      <!-- Replace the email address with your own before sharing. -->
+      <a class="contact" href="mailto:hello@example.com?subject=Hello">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        Contact me
+      </a>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll('.skill-logo').forEach(logo => {
+      logo.addEventListener('click', () => {
+        logo.classList.remove('play');
+        void logo.offsetWidth;
+        logo.classList.add('play');
+      });
+      logo.addEventListener('animationend', () => logo.classList.remove('play'));
+    });
+    const toggle = document.getElementById('theme-toggle');
+    const label = document.getElementById('theme-label');
+    const spreadStyle = document.createElement('style');
+    document.head.appendChild(spreadStyle);
+    function prepareSpread(x, y, radius) {
+      // Layered waves keep neighboring points related while varying each spread.
+      const waves = [3, 5, 9, 15].map((frequency, i) => ({
+        frequency, phase: Math.random() * Math.PI * 2, strength: [0.16, 0.12, 0.07, 0.035][i]
+      }));
+      const frames = [0, 0.18, 0.38, 0.62, 0.82, 1].map(progress => {
+        const points = Array.from({ length: 120 }, (_, i) => {
+          const angle = i / 120 * Math.PI * 2;
+          const ripple = waves.reduce((sum, wave) =>
+            sum + wave.strength * Math.sin(angle * wave.frequency + wave.phase + progress * 1.8), 0);
+          const distance = progress * radius * 1.8 * (1 + ripple);
+          return (x + Math.cos(angle) * distance).toFixed(1) + 'px ' +
+            (y + Math.sin(angle) * distance).toFixed(1) + 'px';
+        });
+        return (progress * 100) + '% { clip-path: polygon(' + points.join(',') + '); }';
+      });
+      spreadStyle.textContent = '@keyframes organic-spread {' + frames.join('') + '}';
+    }
+    function updateLabel() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      label.textContent = dark ? 'Light mode' : 'Dark mode';
+      toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    updateLabel();
+    toggle.addEventListener('click', () => {
+      if (document.querySelector('.theme-wash')) return;
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const applyTheme = () => {
+        document.documentElement.dataset.theme = theme;
+        try { localStorage.setItem('profile-theme', theme); } catch (_) {}
+        updateLabel();
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        applyTheme();
+        return;
+      }
+      const rect = toggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      prepareSpread(x, y, radius);
+      if (document.startViewTransition) {
+        const root = document.documentElement;
+        root.style.setProperty('--tx', x + 'px');
+        root.style.setProperty('--ty', y + 'px');
+        root.style.setProperty('--tr', (radius + 2) + 'px');
+        if (toggle.disabled) return;
+        toggle.disabled = true;
+        const transition = document.startViewTransition(applyTheme);
+        transition.finished.finally(() => { toggle.disabled = false; });
+        return;
+      }
+      const wash = document.createElement('div');
+      wash.className = 'theme-wash';
+      wash.setAttribute('aria-hidden', 'true');
+      wash.style.setProperty('--x', x + 'px');
+      wash.style.setProperty('--y', y + 'px');
+      wash.style.setProperty('--radius', (radius + 2) + 'px');
+      wash.style.setProperty('--wash', theme === 'dark' ? '#18211d' : '#f3f2ed');
+      document.body.appendChild(wash);
+      wash.addEventListener('animationend', () => {
+        applyTheme();
+        wash.remove();
+      }, { once: true });
+      requestAnimationFrame(() => wash.classList.add('expand'));
+    });
+  </script>
+</body>
+</html>
